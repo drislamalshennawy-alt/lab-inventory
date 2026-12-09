@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مخزن المعمل الذكي — باركود و QR</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --primary: #0f5c8d;
+      --primary-dark: #093f62;
+      --success: #157347;
+      --danger: #b02a37;
+      --warn: #995400;
+      --text: #1c2833;
+      --muted: #5d6d7e;
+      --border: #dce4ec;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 16px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.8rem;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 14px auto 0;
+      padding: 0 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .row > * {
+      flex: 1 1 160px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+
+    input, select, button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      border-radius: 10px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid rgba(15, 92, 141, 0.25);
+      border-color: var(--primary);
+    }
+
+    button {
+      border: none;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.06s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #e6ecf2;
+      color: var(--text);
+    }
+
+    #reader {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0d131a;
+      min-height: 220px;
+      display: none;
+      margin-top: 8px;
+    }
+
+    .status-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .status-ok {
+      background: #e7f6ed;
+      color: var(--success);
+      border: 1px solid #b7e4c7;
+      display: block;
+    }
+
+    .status-err {
+      background: #fdecea;
+      color: var(--danger);
+      border: 1px solid #f5c2c7;
+      display: block;
+    }
+
+    .item-preview {
+      background: #f8fbfe;
+      border: 1px dashed #9ec5e5;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #e3f0fa;
+      color: var(--primary-dark);
+    }
+
+    .badge-low {
+      background: #fff3cd;
+      color: var(--warn);
+    }
+
+    .badge-exp {
+      background: #f8d7da;
+      color: var(--danger);
+    }
+
+    .inventory-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .inv-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .inv-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .qty-pill {
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: #eef4f9;
+      color: var(--primary-dark);
+      white-space: nowrap;
+    }
+
+    .log-entry {
+      font-size: 0.82rem;
+      padding: 8px 10px;
+      border-bottom: 1px solid #eef2f6;
+    }
+
+    .log-entry:last-child {
+      border-bottom: none;
+    }
+
+    @media (max-width: 520px) {
+      .inv-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>إدارة مخزن المعمل</h1>
+    <p>مسح باركود و QR بالكاميرا • بحث بالاسم • تتبع Lot و Expiry • خصم وإضافة آمنة</p>
+  </header>
+
+  <div class="container">
+    <!-- Camera Barcode / QR Scanner -->
+    <div class="card">
+      <div class="card-title">
+        <span>1. مسح باركود أو QR Code بالكاميرا</span>
+        <span class="badge" id="camStateBadge">الكاميرا متوقفة</span>
+      </div>
+      <div class="row">
+        <button type="button" class="btn-primary" id="startScanBtn">تشغيل الكاميرا</button>
+        <button type="button" class="btn-secondary" id="stopScanBtn" disabled>إيقاف الكاميرا</button>
+      </div>
+      <div id="reader"></div>
+      <div id="scanStatus" class="status-box"></div>
+    </div>
+
+    <!-- Search / Add / Stock Movement -->
+    <div class="card">
+      <div class="card-title">
+        <span>2. البحث بالاسم أو الباركود / تسجيل حركة</span>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="searchByName">بحث بالاسم أو اختيار صنف موجود</label>
+          <input type="text" id="searchByName" list="itemsDatalist" placeholder="اكتب اسم الصنف أو اختر من القائمة..." />
+          <datalist id="itemsDatalist"></datalist>
+        </div>
+        <div>
+          <label for="codeInput">كود الباركود أو QR (اختياري للصنف اليدوي)</label>
+          <input type="text" id="codeInput" placeholder="يُملأ تلقائياً بالمسح أو يُكتب يدوياً" />
+        </div>
+      </div>
+
+      <div id="selectedItemCard" class="item-preview">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong id="prevName">---</strong>
+          <span class="badge" id="prevQtyBadge">الرصيد: 0</span>
+        </div>
+        <div class="inv-meta" id="prevDetails">---</div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="itemNameInput">اسم الصنف</label>
+          <input type="text" id="itemNameInput" placeholder="مثال: CBC EDTA Tubes أو Glucose Kit" />
+        </div>
+        <div>
+          <label for="unitInput">الوحدة (اختياري)</label>
+          <input type="text" id="unitInput" placeholder="مثال: Box, Vial, Pack" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="lotInput">رقم التشغيلة (Lot Number — إن وُجد)</label>
+          <input type="text" id="lotInput" placeholder="مثال: LOT-2026-A1" />
+        </div>
+        <div>
+          <label for="expiryInput">تاريخ الصلاحية (Expiry — إن وُجد)</label>
+          <input type="date" id="expiryInput" />
+        </div>
+        <div>
+          <label for="minQtyInput">حد التنبيه (اختياري)</label>
+          <input type="number" id="minQtyInput" min="0" step="any" placeholder="مثال: 5" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="moveQtyInput">الكمية المراد إضافتها أو خصمها</label>
+          <input type="number" id="moveQtyInput" min="0.01" step="any" value="1" />
+        </div>
+        <div>
+          <label for="noteInput">ملاحظة / قسم (اختياري)</label>
+          <input type="text" id="noteInput" placeholder="مثال: Hematology / استلام طلبية" />
+        </div>
+      </div>
+
+      <div class="row">
+        <button type="button" class="btn-success" id="addStockBtn">+ إضافة للمخزن</button>
+        <button type="button" class="btn-danger" id="deductStockBtn">- خصم من المخزن</button>
+        <button type="button" class="btn-secondary" id="clearFormBtn">تفريغ الحقول</button>
+      </div>
+
+      <div id="actionStatus" class="status-box"></div>
+    </div>
+
+    <!-- Current Stock List -->
+    <div class="card">
+      <div class="card-title">
+        <span>3. رصيد المخزن الحالي</span>
+        <span class="badge" id="totalItemsCount">0 صنف</span>
+      </div>
+      <input type="text" id="filterStockInput" placeholder="تصفية القائمة بالاسم أو Lot أو الكود..." style="margin-bottom:10px;" />
+      <div id="inventoryList" class="inventory-list">جاري تحميل الأصناف...</div>
+    </div>
+
+    <!-- Recent Movements Log -->
+    <div class="card">
+      <div class="card-title">
+        <span>4. سجل الحركات الأخيرة</span>
+      </div>
+      <div id="logsList">جاري تحميل السجل...</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      get,
+      push,
+      onValue,
+      runTransaction
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBLXbIkTqcTMT4J0AT0c9nBdZjESEe_nG4",
+      authDomain: "lab-inventory-109ff.firebaseapp.com",
+      databaseURL: "https://lab-inventory-109ff-default-rtdb.firebaseio.com",
+      projectId: "lab-inventory-109ff",
+      storageBucket: "lab-inventory-109ff.firebasestorage.app",
+      messagingSenderId: "503499575831",
+      appId: "1:503499575831:web:c02d4257fe25fc711d8252",
+      measurementId: "G-4DEXY10TCE"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const itemsRef = ref(db, "inventory_items");
+    const logsRef = ref(db, "inventory_logs");
+
+    let allItemsMap = {};
+    let html5QrCode = null;
+    let isScanning = false;
+
+    const el = (id) => document.getElementById(id);
+
+    function showStatus(targetId, msg, isError = false) {
+      const box = el(targetId);
+      box.textContent = msg;
+      box.className = "status-box " + (isError ? "status-err" : "status-ok");
+    }
+
+    // Sanitize barcode or item name to build a stable Firebase key
+    function makeSafeKey(rawText) {
+      return rawText
+        .trim()
+        .toLowerCase()
+        .replace(/[.#$/[\]]/g, "_")
+        .replace(/\s+/g, "_");
+    }
+
+    function resolveItemKey() {
+      const codeVal = el("codeInput").value.trim();
+      const nameVal = el("itemNameInput").value.trim();
+      if (codeVal) return "code_" + makeSafeKey(codeVal);
+      if (nameVal) return "name_" + makeSafeKey(nameVal);
+      return "";
+    }
+
+    function renderSelectedPreview(item) {
+      const preview = el("selectedItemCard");
+      if (!item) {
+        preview.style.display = "none";
+        return;
+      }
+      preview.style.display = "block";
+      el("prevName").textContent = item.name || "صنف بدون اسم";
+      el("prevQtyBadge").textContent = `الرصيد الحالي: ${item.quantity ?? 0} ${item.unit || ""}`;
+      const lotText = item.lotNumber ? `Lot: ${item.lotNumber}` : "Lot: غير مسجل";
+      const expText = item.expiryDate ? `Expiry: ${item.expiryDate}` : "Expiry: غير مسجل";
+      const codeText = item.code ? `Code: ${item.code}` : "بدون باركود/QR";
+      el("prevDetails").textContent = `${codeText} • ${lotText} • ${expText}`;
+    }
+
+    function populateFormFromItem(item) {
+      if (!item) return;
+      el("itemNameInput").value = item.name || "";
+      el("codeInput").value = item.code || "";
+      el("unitInput").value = item.unit || "";
+      el("lotInput").value = item.lotNumber || "";
+      el("expiryInput").value = item.expiryDate || "";
+      el("minQtyInput").value = item.minQty ?? "";
+      renderSelectedPreview(item);
+    }
+
+    function findMatchingItem(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) return null;
+      const entries = Object.entries(allItemsMap);
+      for (const [key, item] of entries) {
+        const nameMatch = (item.name || "").toLowerCase() === q;
+        const codeMatch = (item.code || "").toLowerCase() === q;
+        if (nameMatch || codeMatch) {
+          return { key, item };
+        }
+      }
+      for (const [key, item] of entries) {
+        if ((item.name || "").toLowerCase().includes(q)) {
+          return { key, item };
+        }
+      }
+      return null;
+    }
+
+    // Camera scanner start / stop supporting both barcode and QR code
+    el("startScanBtn").addEventListener("click", async () => {
+      if (isScanning) return;
+      try {
+        if (!html5QrCode) {
+          html5QrCode = new Html5Qrcode("reader");
+        }
+        el("reader").style.display = "block";
+        const formatsToSupport = [
+          Html5QrcodeSupportedFormats.QR_CODE,
+          Html5QrcodeSupportedFormats.CODE_128,
+          Html5QrcodeSupportedFormats.CODE_39,
+          Html5QrcodeSupportedFormats.EAN_13,
+          Html5QrcodeSupportedFormats.EAN_8,
+          Html5QrcodeSupportedFormats.UPC_A,
+          Html5QrcodeSupportedFormats.UPC_E,
+          Html5QrcodeSupportedFormats.ITF,
+          Html5QrcodeSupportedFormats.DATA_MATRIX
+        ];
+
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          {
+            fps: 10,
+            qrbox: { width: 250, height: 160 },
+            formatsToSupport
+          },
+          async (decodedText) => {
+            const cleanCode = decodedText.trim();
+            el("codeInput").value = cleanCode;
+            showStatus("scanStatus", `تمت قراءة الكود: ${cleanCode}`);
+            const found = findMatchingItem(cleanCode);
+            if (found) {
+              populateFormFromItem(found.item);
+              showStatus("scanStatus", `تم العثور على الصنف: ${found.item.name} (الرصيد: ${found.item.quantity})`);
+            } else {
+              renderSelectedPreview(null);
+              showStatus("scanStatus", `كود جديد (${cleanCode}) — أدخل اسم الصنف والكمية ثم اضغط إضافة للمخزن.`);
+              el("itemNameInput").focus();
+            }
+            await stopScanner();
+          },
+          () => {}
+        );
+
+        isScanning = true;
+        el("startScanBtn").disabled = true;
+        el("stopScanBtn").disabled = false;
+        el("camStateBadge").textContent = "الكاميرا تعمل";
+      } catch (err) {
+        showStatus("scanStatus", "تعذر تشغيل الكاميرا. تأكد من منح صلاحية الكاميرا واستخدام HTTPS.", true);
+      }
+    });
+
+    async function stopScanner() {
+      if (html5QrCode && isScanning) {
+        try {
+          await html5QrCode.stop();
+        } catch (_) {}
+      }
+      isScanning = false;
+      el("startScanBtn").disabled = false;
+      el("stopScanBtn").disabled = true;
+      el("camStateBadge").textContent = "الكاميرا متوقفة";
+    }
+
+    el("stopScanBtn").addEventListener("click", stopScanner);
+
+    el("searchByName").addEventListener("input", (e) => {
+      const matched = findMatchingItem(e.target.value);
+      if (matched) {
+        populateFormFromItem(matched.item);
+      }
+    });
+
+    el("codeInput").addEventListener("change", (e) => {
+      const matched = findMatchingItem(e.target.value);
+      if (matched) {
+        populateFormFromItem(matched.item);
+      }
+    });
+
+    el("clearFormBtn").addEventListener("click", () => {
+      ["searchByName", "codeInput", "itemNameInput", "unitInput", "lotInput", "expiryInput", "minQtyInput", "noteInput"].forEach((id) => {
+        el(id).value = "";
+      });
+      el("moveQtyInput").value = "1";
+      renderSelectedPreview(null);
+    });
+
+    async function applyStockMovement(movementType) {
+      const delta = parseFloat(el("moveQtyInput").value);
+      if (!Number.isFinite(delta) || delta <= 0) {
+        showStatus("actionStatus", "أدخل كمية صحيحة أكبر من صفر.", true);
+        return;
+      }
+
+      const typedName = el("itemNameInput").value.trim() || el("searchByName").value.trim();
+      const codeVal = el("codeInput").value.trim();
+      const unitVal = el("unitInput").value.trim();
+      const lotVal = el("lotInput").value.trim();
+      const expiryVal = el("expiryInput").value.trim();
+      const noteVal = el("noteInput").value.trim();
+      const minQtyRaw = parseFloat(el("minQtyInput").value);
+      const minQtyVal = Number.isFinite(minQtyRaw) && minQtyRaw >= 0 ? minQtyRaw : null;
+
+      // If user selected an existing item by name or code, keep its existing key
+      const existingMatch = findMatchingItem(codeVal || typedName);
+      const itemKey = existingMatch ? existingMatch.key : resolveItemKey();
+
+      if (!itemKey) {
+        showStatus("actionStatus", "يرجى مسح باركود/QR أو إدخال اسم الصنف أولاً.", true);
+        return;
+      }
+
+      const finalName = typedName || (existingMatch && existingMatch.item.name) || codeVal;
+      const singleItemRef = ref(db, `inventory_items/${itemKey}`);
+
+      if (movementType === "deduct" && !existingMatch) {
+        const snap = await get(singleItemRef);
+        if (!snap.exists()) {
+          showStatus("actionStatus", "هذا الصنف غير مسجل في المخزن للخصم منه.", true);
+          return;
+        }
+      }
+
+      let transactionFailedReason = "";
+      let updatedSnapshotData = null;
+
+      const txResult = await runTransaction(singleItemRef, (currentData) => {
+        const prev = currentData || {
+          name: finalName,
+          code: codeVal || "",
+          unit: unitVal || "",
+          lotNumber: lotVal || "",
+          expiryDate: expiryVal || "",
+          minQty: minQtyVal,
+          quantity: 0
+        };
+
+        const currentQty = Number(prev.quantity || 0);
+        const nextQty = movementType === "add" ? currentQty + delta : currentQty - delta;
+
+        if (nextQty < 0) {
+          transactionFailedReason = `الرصيد الحالي (${currentQty}) غير كافٍ لخصم (${delta}).`;
+          return;
+        }
+
+        const updatedObj = {
+          name: finalName || prev.name,
+          code: codeVal || prev.code || "",
+          unit: unitVal || prev.unit || "",
+          lotNumber: lotVal || prev.lotNumber || "",
+          expiryDate: expiryVal || prev.expiryDate || "",
+          minQty: minQtyVal !== null ? minQtyVal : (prev.minQty ?? null),
+          quantity: Number(nextQty.toFixed(4)),
+          updatedAt: new Date().toISOString()
+        };
+
+        updatedSnapshotData = updatedObj;
+        return updatedObj;
+      });
+
+      if (!txResult.committed) {
+        showStatus("actionStatus", transactionFailedReason || "تعذر إتمام العملية، حاول مرة أخرى.", true);
+        return;
+      }
+
+      await push(logsRef, {
+        itemKey,
+        itemName: finalName,
+        code: codeVal || (existingMatch && existingMatch.item.code) || "",
+        type: movementType,
+        quantityChange: delta,
+        resultingQuantity: updatedSnapshotData ? updatedSnapshotData.quantity : null,
+        lotNumber: lotVal || (existingMatch && existingMatch.item.lotNumber) || "",
+        expiryDate: expiryVal || (existingMatch && existingMatch.item.expiryDate) || "",
+        note: noteVal,
+        timestamp: new Date().toISOString()
+      });
+
+      if (updatedSnapshotData) {
+        renderSelectedPreview(updatedSnapshotData);
+      }
+
+      const verbText = movementType === "add" ? "إضافة" : "خصم";
+      showStatus(
+        "actionStatus",
+        `تم ${verbText} (${delta}) للصنف "${finalName}" بنجاح. الرصيد الجديد: ${updatedSnapshotData?.quantity ?? ""}`
+      );
+    }
+
+    el("addStockBtn").addEventListener("click", () => applyStockMovement("add"));
+    el("deductStockBtn").addEventListener("click", () => applyStockMovement("deduct"));
+
+    function renderInventoryList() {
+      const filterText = el("filterStockInput").value.trim().toLowerCase();
+      const entries = Object.entries(allItemsMap);
+      el("totalItemsCount").textContent = `${entries.length} صنف`;
+
+      const datalist = el("itemsDatalist");
+      datalist.innerHTML = entries
+        .map(([, item]) => `<option value="${escapeHtml(item.name || "")}"></option>`)
+        .join("");
+
+      const filtered = entries.filter(([, item]) => {
+        if (!filterText) return true;
+        const haystack = `${item.name || ""} ${item.code || ""} ${item.lotNumber || ""} ${item.expiryDate || ""}`.toLowerCase();
+        return haystack.includes(filterText);
+      });
+
+      if (!filtered.length) {
+        el("inventoryList").innerHTML = `<div style="color:var(--muted);font-size:0.9rem;">لا توجد أصناف مطابقة حالياً.</div>`;
+        return;
+      }
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      el("inventoryList").innerHTML = filtered
+        .map(([key, item]) => {
+          const qty = Number(item.quantity || 0);
+          const isLow = item.minQty !== null && item.minQty !== undefined && qty <= Number(item.minQty);
+          const isExpired = item.expiryDate && item.expiryDate < todayStr;
+          const badges = [
+            isLow ? `<span class="badge badge-low">منخفض الرصيد</span>` : "",
+            isExpired ? `<span class="badge badge-exp">منتهي الصلاحية</span>` : ""
+          ].join(" ");
+
+          const metaParts = [];
+          if (item.code) metaParts.push(`كود: ${item.code}`);
+          if (item.lotNumber) metaParts.push(`Lot: ${item.lotNumber}`);
+          if (item.expiryDate) metaParts.push(`صلاحية: ${item.expiryDate}`);
+
+          return `
+            <div class="inv-item" data-key="${escapeHtml(key)}">
+              <div>
+                <div><strong>${escapeHtml(item.name || "بدون اسم")}</strong> ${badges}</div>
+                <div class="inv-meta">${escapeHtml(metaParts.join(" • ") || "بدون بيانات إضافية")}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="qty-pill">${qty} ${escapeHtml(item.unit || "")}</span>
+                <button type="button" class="btn-secondary pick-btn" data-key="${escapeHtml(key)}">اختيار</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      document.querySelectorAll(".pick-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const k = btn.getAttribute("data-key");
+          if (allItemsMap[k]) {
+            populateFormFromItem(allItemsMap[k]);
+            window.scrollTo({ top: 140, behavior: "smooth" });
+          }
+        });
+      });
+    }
+
+    el("filterStockInput").addEventListener("input", renderInventoryList);
+
+    onValue(itemsRef, (snapshot) => {
+      allItemsMap = snapshot.exists() ? snapshot.val() : {};
+      renderInventoryList();
+    });
+
+    onValue(logsRef, (snapshot) => {
+      if (!snapshot.exists()) {
+        el("logsList").innerHTML = `<div style="color:var(--muted);font-size:0.88rem;">لا توجد حركات مسجلة بعد.</div>`;
+        return;
+      }
+      const rawLogs = Object.values(snapshot.val()).reverse().slice(0, 20);
+      el("logsList").innerHTML = rawLogs
+        .map((log) => {
+          const actionLabel = log.type === "add" ? "إضافة (+)" : "خصم (-)";
+          const timeLabel = log.timestamp ? new Date(log.timestamp).toLocaleString("ar-EG") : "";
+          const extras = [
+            log.lotNumber ? `Lot: ${log.lotNumber}` : "",
+            log.expiryDate ? `Exp: ${log.expiryDate}` : "",
+            log.note ? log.note : ""
+          ].filter(Boolean).join(" • ");
+
+          return `
+            <div class="log-entry">
+              <strong>${escapeHtml(actionLabel)}</strong> — <span>${escapeHtml(log.itemName || "")}</span>:
+              <strong>${escapeHtml(String(log.quantityChange ?? ""))}</strong>
+              ${log.resultingQuantity !== null && log.resultingQuantity !== undefined ? `(الرصيد: ${escapeHtml(String(log.resultingQuantity))})` : ""}
+              ${extras ? `<div class="inv-meta">${escapeHtml(extras)}</div>` : ""}
+              <div class="inv-meta">${escapeHtml(timeLabel)}</div>
+            </div>
+          `;
+        })
+        .join("");
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
